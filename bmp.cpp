@@ -4,7 +4,7 @@
 #include <fstream>
 
 namespace {
-#pragma pack(push, 1);
+#pragma pack(push, 1)
 struct BitmapFileHeader {
     uint16_t bfType;       // 'BM' (0x4D42)
     uint32_t bfSize;       // общий размер файла
@@ -214,7 +214,7 @@ bool BmpImage::save(const std::string& path) const {
 
 void BmpImage::create(int width, int height) {
     lastError_.clear();
-    if (width <= 0; height <= 0) {
+    if (width <= 0 || height <= 0) {
         width_ = height_ = 0;
         pixels_.clear();
         return;
