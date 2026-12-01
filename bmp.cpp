@@ -47,42 +47,42 @@ bool BmpImage::load(const std::string& path) {
 
     std::ifstream in(path, std::ios::binary);
     if (!in) {
-        setError("Не удалось открыть файл: " + path);
+        setError("Could not open file: " + path);
         return false;
     }
 
     BitmapFileHeader fileHeader{};
     in.read(reinterpret_cast<char*>(&fileHeader), sizeof(fileHeader));
     if (!in) {
-        setError("Не удалось прочитать BITMAPFILEHEADER");
+        setError("Could not read BITMAPFILEHEADER");
         return false;
     }
     if (fileHeader.bfType != BMP_SIGNATURE) {
-        setError("Файл не является BMP (неверная сигнатура)");
+        setError("Not a BMP file (invalid signature)");
         return false;
     }
 
     BitmapInfoHeader infoHeader{};
     in.read(reinterpret_cast<char*>(&infoHeader), sizeof(infoHeader));
     if (!in) {
-        setError("Не удалось прочитать BITMAPINFOHEADER");
+        setError("Could not read BITMAPINFOHEADER");
         return false;
     }
 
     if (infoHeader.biBitCount != BMP_BITS_PER_PIXEL) {
-        setError("Поддерживаются только 24-битные BMP");
+        setError("Only 24-bit BMP files are supported");
         return false;
     }
     if (infoHeader.biCompression != BMP_BI_RGB) {
-        setError("Поддерживаются только несжатые BMP (BI_RGB)");
+        setError("Only uncompressed BMP files (BI_RGB) are supported");
         return false;
     }
     if (infoHeader.biWidth <= 0 || infoHeader.biHeight == 0) {
-        setError("Некорректные размеры изображения");
+        setError("Invalid image dimensions");
         return false;
     }
     if (infoHeader.biHeight < 0) {
-        setError("BMP с top-down порядком (biHeight < 0) не поддерживается");
+        setError("Top-down BMP files (biHeight < 0) are not supported");
         return false;
     }
 
@@ -94,19 +94,19 @@ bool BmpImage::load(const std::string& path) {
     in.seekg(0, std::ios::end);
     const std::streamoff fileSize = in.tellg();
     if (fileSize < 0) {
-        setError("Не удалось определить размер файла");
+        setError("Could not determine file size");
         return false;
     }
     const std::streamoff pixelDataSize = static_cast<std::streamoff>(rowSize) * h;
     if (fileSize < static_cast<std::streamoff>(fileHeader.bfOffBits) + pixelDataSize) {
-        setError("Файл повреждён: недостаточно пиксельных данных");
+        setError("Corrupt BMP file: insufficient pixel data");
         return false;
     }
 
     // Переходим к началу пиксельного массива.
     in.seekg(static_cast<std::streamoff>(fileHeader.bfOffBits), std::ios::beg);
     if (!in) {
-        setError("Не удалось перейти к пиксельным данным");
+        setError("Could not seek to pixel data");
         return false;
     }
 
@@ -120,7 +120,7 @@ bool BmpImage::load(const std::string& path) {
     for (int fileY = 0; fileY < h; ++fileY) {
         in.read(reinterpret_cast<char*>(row.data()), rowSize);
         if (!in) {
-            setError("Не удалось прочитать строку пиксельных данных");
+            setError("Could not read a row of pixel data");
             pixels_.clear();
             width_ = height_ = 0;
             return false;
@@ -147,7 +147,7 @@ bool BmpImage::load(const std::string& path) {
 bool BmpImage::save(const std::string& path) const {
     lastError_.clear();
     if (empty()) {
-        setError("Нечего сохранять, изображение пустое");
+        setError("Cannot save an empty image");
         return false;
     }
     const int w = width_;
@@ -178,14 +178,14 @@ bool BmpImage::save(const std::string& path) const {
 
     std::ofstream out(path, std::ios::binary);
     if (!out) {
-        setError("Не удалось открыть файл для записи: " + path);
+        setError("Could not open file for writing: " + path);
         return false;
     }
 
     out.write(reinterpret_cast<const char*>(&fileHeader), sizeof(fileHeader));
     out.write(reinterpret_cast<const char*>(&infoHeader), sizeof(infoHeader));
     if (!out) {
-        setError("Ошибка записи заголовков BMP");
+        setError("Failed to write BMP headers");
         return false;
     }
     std::vector<uint8_t> row(static_cast<std::size_t>(rowSize), 0);
@@ -204,7 +204,7 @@ bool BmpImage::save(const std::string& path) const {
 
         out.write(reinterpret_cast<const char*>(row.data()), rowSize);
         if (!out) {
-            setError("Ошибка записи пиксельных данных");
+            setError("Failed to write pixel data");
             return false;
         }
     }
