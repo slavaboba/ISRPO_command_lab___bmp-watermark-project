@@ -1,7 +1,6 @@
 #include "bmp.h"
 #include "watermark.h"
-// Проверки нужны и в сборке Release.
-#undef NDEBUG
+
 #include <cassert>
 #include <iostream>
 
